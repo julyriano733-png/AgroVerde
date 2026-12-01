@@ -94,7 +94,7 @@ function activarCrearReporte() {
 
     guardarLista(CLAVE_REPORTES, lista);
     registrarEvento("Reporte creado", nombre, "sistema", "bi-file-earmark-text", "success");
-    window.location.href = "reportes.html?mensaje=guardado";
+    window.location.replace("reportes.html?mensaje=guardado");
   });
 }
 
@@ -146,7 +146,7 @@ function activarInhabilitarReporte() {
     }
 
     guardarLista(CLAVE_REPORTES, todos);
-    window.location.href = "reportes.html?mensaje=inhabilitado";
+    window.location.replace("reportes.html?mensaje=inhabilitado");
   });
 }
 

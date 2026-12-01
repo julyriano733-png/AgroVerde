@@ -336,7 +336,7 @@ function activarCrearInsumo() {
 
     guardarLista(CLAVE_INSUMOS, lista);
     registrarEvento("Insumo registrado", datos.nombre + " (" + datos.cantidad + " " + datos.unidad + ")", "insumos", "bi-box-seam", "success");
-    window.location.href = "insumos.html?mensaje=guardado";
+    window.location.replace("insumos.html?mensaje=guardado");
   });
 }
 
@@ -426,7 +426,7 @@ function activarEditarInsumo() {
     Object.assign(insumo, datos);
     guardarLista(CLAVE_INSUMOS, lista);
     registrarEvento("Insumo actualizado", "Se editó " + insumo.nombre, "insumos", "bi-file-earmark-text", "success");
-    window.location.href = "insumos.html?mensaje=guardado";
+    window.location.replace("insumos.html?mensaje=guardado");
   });
 }
 
@@ -496,7 +496,7 @@ function activarInhabilitarInsumo() {
     marcarInhabilitado(insumo);
     guardarLista(CLAVE_INSUMOS, todos);
     registrarEvento("Insumo inhabilitado", insumo.nombre, "insumos", "bi-slash-circle", "danger");
-    window.location.href = "insumos.html?mensaje=inhabilitado";
+    window.location.replace("insumos.html?mensaje=inhabilitado");
   });
 }
 
@@ -676,7 +676,7 @@ function activarActualizarStock() {
     }
 
     if (moverStock(Number(panel.dataset.id), tipo, cantidad, motivo, extra)) {
-      window.location.href = "insumos.html?mensaje=guardado";
+      window.location.replace("insumos.html?mensaje=guardado");
     }
   });
 }
@@ -747,7 +747,7 @@ function activarUsoInsumo() {
     });
     guardarLista(CLAVE_USOS, usos);
 
-    window.location.href = "insumos.html?mensaje=guardado";
+    window.location.replace("insumos.html?mensaje=guardado");
   });
 }
 
@@ -806,7 +806,7 @@ function activarCodigoBarras() {
     let cantidad = Number(formulario.elements["cantidad"].value);
 
     if (moverStock(encontrado.id, tipo, cantidad, "código de barras")) {
-      window.location.href = "insumos.html?mensaje=guardado";
+      window.location.replace("insumos.html?mensaje=guardado");
     }
   });
 }
@@ -1266,7 +1266,7 @@ function mostrarProveedor() {
     marcarInhabilitado(buscarPorId(lista, proveedor.id));
     guardarLista(CLAVE_PROVEEDORES, lista);
     registrarEvento("Proveedor eliminado", proveedor.nombre, "insumos", "bi-truck", "danger");
-    window.location.href = "proveedores-insumos.html?mensaje=inhabilitado";
+    window.location.replace("proveedores-insumos.html?mensaje=inhabilitado");
   });
 }
 
@@ -1318,12 +1318,13 @@ function activarFormularioProveedor() {
       telefono: telefono !== null ? telefono.value.trim() : "",
       correo: correo !== null ? correo.value.trim() : "",
       insumos: insumos,
-      llegada: document.getElementById("llegada") !== null ? document.getElementById("llegada").value : ""
+      llegada: document.getElementById("llegada") !== null ? document.getElementById("llegada").value : "",
+      habilitado: true
     });
 
     guardarLista(CLAVE_PROVEEDORES, lista);
     registrarEvento("Proveedor registrado", nombre, "insumos", "bi-truck", "success");
-    window.location.href = "proveedores-insumos.html?mensaje=guardado";
+    window.location.replace("proveedores-insumos.html?mensaje=guardado");
   });
 }
 

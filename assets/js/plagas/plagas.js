@@ -59,7 +59,7 @@ function mostrar_plagas() {
     }).join("");
 }
 
-// el boton "Notas" abre la ventana con las notas de esa plaga
+// el botón "Notas" abre la ventana con las notas de esa plaga
 lista_plagas.addEventListener("click", function (evento) {
     const boton = evento.target.closest(".btn_notas");
 

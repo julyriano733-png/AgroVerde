@@ -437,18 +437,14 @@ function marcarInhabilitado(objeto, campo) {
 
 // ================== NOTIFICACIONES ==================
 
+// Las notificaciones empiezan vacías: solo aparecen las que genera la app de verdad
 function notificacionesDeEjemplo() {
-  return [
-    { titulo: "Alerta climática", detalle: "Se espera helada esta noche en Finca El Manantial", leida: false },
-    { titulo: "Stock mínimo", detalle: "El fertilizante NPK está por debajo del mínimo", leida: false },
-    { titulo: "Plaga reportada", detalle: "Helian marcó \"Roya\" en el Lote 2", leida: false },
-    { titulo: "Reporte semanal", detalle: "Ya está listo el resumen de la semana", leida: true }
-  ];
+  return [];
 }
 
 // Trae la lista de notificaciones (si no hay ninguna, guarda las de ejemplo)
 function obtenerNotificaciones() {
-  let guardado = localStorage.getItem("notificaciones");
+  let guardado = localStorage.getItem(claveDePropiedad("notificaciones"));
 
   if (guardado === null) {
     let ejemplo = notificacionesDeEjemplo();
@@ -460,19 +456,19 @@ function obtenerNotificaciones() {
 }
 
 function guardarNotificaciones(lista) {
-  localStorage.setItem("notificaciones", JSON.stringify(lista));
+  localStorage.setItem(claveDePropiedad("notificaciones"), JSON.stringify(lista));
 }
 
 // Revisa si la persona dejó activado ese tipo de alerta en "Configuración de alertas"
 // tipo: alertaPlagas, alertaClima, alertaStock, alertaCosecha o alertaReportes
 function alertaActiva(tipo) {
-  let config = JSON.parse(localStorage.getItem("configAlertas") || "null");
+  let config = JSON.parse(localStorage.getItem(clavePreferencia("configAlertas")) || "null");
   return config === null || config[tipo] !== false;
 }
 
 // Lee un número de "Configuración de alertas" (o el valor por defecto)
 function valorDeAlerta(nombre, porDefecto) {
-  let config = JSON.parse(localStorage.getItem("configAlertas") || "null");
+  let config = JSON.parse(localStorage.getItem(clavePreferencia("configAlertas")) || "null");
   return config !== null && config[nombre] !== undefined ? config[nombre] : porDefecto;
 }
 
@@ -488,6 +484,7 @@ function crearNotificacion(titulo, detalle, llave) {
   }
 
   lista.unshift({ titulo: titulo, detalle: detalle, leida: false, llave: llave, fecha: fechaDeHoy(0) });
+  avisarPorCorreo(titulo, detalle);
   guardarNotificaciones(lista);
 }
 
@@ -705,3 +702,93 @@ function exigirPropiedad() {
 }
 
 exigirPropiedad();
+
+// ================== VOLVER ATRÁS ==================
+// Se recuerda el camino de páginas que recorrió la persona en esta pestaña.
+// La flecha de volver (.btn-back) lleva a la página anterior de ese camino.
+// Los formularios (crear, editar, registrar...) se sacan del camino cuando se guardan,
+// así al volver no se regresa a un formulario ya enviado sino a donde se estaba antes.
+const PAGINAS_FORMULARIO = /(crear|nuevo|nueva|editar|registrar|modificar|inhabilitar|actualizar|usar|uso-insumo|escanear|codigo-barras|invitar|unirse)/;
+
+function leerCamino() {
+  try {
+    return JSON.parse(sessionStorage.getItem("caminoPaginas") || "[]");
+  } catch (error) {
+    return [];
+  }
+}
+
+function guardarCamino(camino) {
+  try {
+    sessionStorage.setItem("caminoPaginas", JSON.stringify(camino.slice(-30)));
+  } catch (error) {
+    // sin sessionStorage la flecha usa su enlace normal
+  }
+}
+
+function anotarPaginaEnCamino() {
+  let camino = leerCamino();
+  let pagina = window.location.pathname;
+  let parametros = new URLSearchParams(window.location.search);
+
+  // se llegó después de guardar un formulario: el formulario sale del camino
+  if (parametros.has("mensaje")) {
+    while (camino.length > 0 && PAGINAS_FORMULARIO.test(camino[camino.length - 1].pagina)) {
+      camino.pop();
+    }
+    parametros.delete("mensaje");
+  }
+
+  // si la página ya estaba en el camino se vuelve a ese punto (no se repite)
+  let posicion = camino.findIndex(function (paso) { return paso.pagina === pagina; });
+  if (posicion !== -1) {
+    camino = camino.slice(0, posicion);
+  }
+
+  let busqueda = parametros.toString();
+  camino.push({ pagina: pagina, direccion: pagina + (busqueda ? "?" + busqueda : "") });
+  guardarCamino(camino);
+}
+
+anotarPaginaEnCamino();
+
+document.addEventListener("click", function (evento) {
+  let flecha = evento.target.closest(".btn-back");
+  if (flecha === null) {
+    return;
+  }
+
+  let camino = leerCamino();
+  if (camino.length < 2) {
+    return; // no hay camino: se usa el enlace normal de la flecha
+  }
+
+  evento.preventDefault();
+  evento.stopImmediatePropagation();
+  window.location.href = camino[camino.length - 2].direccion;
+}, true);
+
+// Las preferencias (alertas, unidades, idioma) son de cada usuario: "configAlertas_correo"
+function clavePreferencia(clave) {
+  let correo = localStorage.getItem("usuarioActual");
+  return correo === null ? clave : clave + "_" + correo;
+}
+
+// Manda la notificación por correo a los miembros de la propiedad que activaron
+// "Alerta por correo electrónico" (la API decide a quién se le envía)
+function avisarPorCorreo(titulo, detalle) {
+  if (typeof API_DATOS === "undefined" || idPropiedadActual() === 0) {
+    return;
+  }
+
+  try {
+    fetch(API_DATOS.replace(/datos$/, "correo/notificacion"), {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ propiedad: idPropiedadActual(), titulo: titulo, detalle: detalle }),
+      keepalive: true
+    }).catch(function () {});
+  } catch (error) {
+    // sin conexión no se manda el correo; la notificación igual queda en la app
+  }
+}

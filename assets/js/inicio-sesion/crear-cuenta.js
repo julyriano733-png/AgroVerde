@@ -10,6 +10,7 @@ formulario.addEventListener("submit", function (evento) {
   // traemos lo que escribió la persona
   let nombre = document.getElementById("usuario").value.trim();
   let correo = document.getElementById("correo").value.trim().toLowerCase();
+  let telefono = document.getElementById("telefono").value.replace(/ /g, "");
   let contrasena = document.getElementById("contrasena").value;
   // todas las cuentas tienen el mismo rol
   let rol = "Usuario";
@@ -22,6 +23,12 @@ formulario.addEventListener("submit", function (evento) {
 
   if (correoValido(correo) === false) {
     alert("Escribe un correo válido, por ejemplo tu@correo.com");
+    return;
+  }
+
+  // celular colombiano: 10 números que empiezan por 3
+  if (/^3[0-9]{9}$/.test(telefono) === false) {
+    alert("Escribe un número de celular válido de 10 dígitos, por ejemplo 3101234567");
     return;
   }
 
@@ -42,6 +49,7 @@ formulario.addEventListener("submit", function (evento) {
   let usuarioNuevo = {
     nombre: nombre,
     correo: correo,
+    telefono: telefono,
     rol: rol
   };
 

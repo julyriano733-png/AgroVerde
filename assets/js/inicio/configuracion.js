@@ -18,7 +18,7 @@ function iniciarConfiguracion() {
   textoUnidades.textContent = unidades;
 
   // el idioma elegido en "Idioma y regionalización"
-  let idioma = JSON.parse(localStorage.getItem("idiomaRegion") || "null");
+  let idioma = JSON.parse(localStorage.getItem(clavePreferencia("idiomaRegion")) || "null");
   if (idioma !== null) {
     document.getElementById("texto-idioma").textContent = idioma.idioma;
   }

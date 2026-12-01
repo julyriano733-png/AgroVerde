@@ -82,7 +82,7 @@ function activarEditarPerfil() {
     guardarUsuarios(usuarios);
     localStorage.setItem("usuarioActual", correo);
     registrarEvento("Perfil actualizado", nombre + " editó sus datos", "sistema", "bi-person-check", "info");
-    window.location.href = "perfil.html?mensaje=guardado";
+    window.location.replace("perfil.html?mensaje=guardado");
   });
 }
 

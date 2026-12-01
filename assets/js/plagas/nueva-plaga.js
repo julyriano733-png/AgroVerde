@@ -11,7 +11,7 @@ campo_fecha.max = anio + "-" + mes + "-" + dia;
 
 // cuando se toca "Guardar plaga"
 formulario.addEventListener("submit", function (evento) {
-    // se evita k la pagina se recargue sola
+    // se evita que la página se recargue sola
     evento.preventDefault();
 
     const nombre = document.getElementById("nombre").value.trim();
@@ -38,12 +38,13 @@ formulario.addEventListener("submit", function (evento) {
     });
 
     guardar_plagas(lista);
+    agregar_al_catalogo(nombre, ubicacion, document.getElementById("estado").value, document.getElementById("notas").value.trim());
     registrarEvento("Plaga registrada", nombre + " en " + ubicacion, "cultivos", "bi-bug", "danger");
 
     // se vuelve a la lista con el mensaje de confirmacion
-    window.location.href = "plagas.html?mensaje=guardada";
+    window.location.replace("plagas.html?mensaje=guardada");
 });
-// si se llega desde el catalogo, el nombre y el cultivo ya vienen escritos
+// si se llega desde el catálogo, el nombre y el cultivo ya vienen escritos
 const parametros = new URLSearchParams(window.location.search);
 
 if (parametros.get("nombre")) {

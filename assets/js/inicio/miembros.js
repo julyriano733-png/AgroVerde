@@ -233,7 +233,7 @@ function mostrarMiembros() {
         prop.permisos[correo] = leerPermisos(tarjetas[i]);
         guardarLista(CLAVE_PROPIEDADES, todas);
         registrarEvento("Permisos cambiados", "Se actualizaron los permisos de " + nombreDeUsuario(correo) + " en " + prop.nombre, "sistema", "bi-shield-check", "info");
-        window.location.href = "invitar-usuario.html?mensaje=guardado";
+        window.location.replace("invitar-usuario.html?mensaje=guardado");
       });
     }
 
@@ -251,7 +251,7 @@ function mostrarMiembros() {
         }
         guardarLista(CLAVE_PROPIEDADES, todas);
         registrarEvento("Miembro quitado", nombreDeUsuario(correo) + " salió de " + prop.nombre, "sistema", "bi-person-dash", "danger");
-        window.location.href = "invitar-usuario.html?mensaje=inhabilitado";
+        window.location.replace("invitar-usuario.html?mensaje=inhabilitado");
       });
     }
   }
@@ -354,7 +354,7 @@ function activarUnirse() {
     cambiarPropiedad(propiedad.id);
     registrarEvento("Nuevo miembro", usuario.nombre + " se unió a " + propiedad.nombre, "sistema", "bi-people", "success");
     crearNotificacion("Nuevo miembro", usuario.nombre + " se unió a " + propiedad.nombre, "miembro_" + propiedad.id + "_" + usuario.correo);
-    window.location.href = "inicio.html?mensaje=guardado";
+    window.location.replace("inicio.html?mensaje=guardado");
   });
 }
 

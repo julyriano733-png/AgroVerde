@@ -7,10 +7,10 @@ const CLAVE_CULTIVOS = "cultivos";
 // Cultivos que existen la primera vez (los mismos del Figma)
 function cultivosDeEjemplo() {
   return [
-    { id: 1, nombre: "Maíz - Lote 1", tipo: "cereal", terreno: "Terreno 1", ubicacion: "Finca el Manantial Norte", etapa: "Floración", estado: "Óptimo", fechaSiembra: "2026-02-12", area: 2.5, rendimiento: 7.2, notas: "Cultivo en etapa de floración, sin novedades registradas.", fuente: "Río", caudal: 120, latitud: "4.85921", longitud: "-74.05812", habilitado: true },
-    { id: 2, nombre: "Café - Lote 2", tipo: "permanente", terreno: "Terreno de Café", ubicacion: "Finca el Manantial Sur", etapa: "Maduración", estado: "Revisar", fechaSiembra: "2025-09-03", area: 1.8, rendimiento: 1.5, notas: "Revisar la humedad del suelo.", fuente: "Pozo", caudal: 80, latitud: "4.85810", longitud: "-74.05790", habilitado: true },
-    { id: 3, nombre: "Fríjol - Lote 3", tipo: "leguminosa", terreno: "Terreno loma", ubicacion: "Finca el Manantial Este", etapa: "Siembra", estado: "Alerta plaga", fechaSiembra: "2026-10-20", area: 1.2, rendimiento: 1.8, notas: "Se reportó plaga en el lote.", fuente: "Acueducto", caudal: 60, latitud: "4.86011", longitud: "-74.05655", habilitado: true },
-    { id: 4, nombre: "Tomate - Lote 4", tipo: "hortaliza", terreno: "Terreno huerta", ubicacion: "Finca el Manantial Oeste", etapa: "Crecimiento", estado: "Óptimo", fechaSiembra: "2026-08-15", area: 0.8, rendimiento: 40, notas: "Crecimiento normal.", fuente: "Río", caudal: 100, latitud: "4.85700", longitud: "-74.05900", habilitado: true }
+    { id: 1, nombre: "Maíz - Lote 1", tipo: "cereal", terreno: "Terreno 1", ubicacion: "Finca el Manantial Norte", etapa: "Floración", estado: "Óptimo", fechaSiembra: "2026-02-12", area: 2.5, rendimiento: 7.2, notas: "Cultivo en etapa de floración, sin novedades registradas.", latitud: "4.85921", longitud: "-74.05812", habilitado: true },
+    { id: 2, nombre: "Café - Lote 2", tipo: "permanente", terreno: "Terreno de Café", ubicacion: "Finca el Manantial Sur", etapa: "Maduración", estado: "Revisar", fechaSiembra: "2025-09-03", area: 1.8, rendimiento: 1.5, notas: "Revisar la humedad del suelo.", latitud: "4.85810", longitud: "-74.05790", habilitado: true },
+    { id: 3, nombre: "Fríjol - Lote 3", tipo: "leguminosa", terreno: "Terreno loma", ubicacion: "Finca el Manantial Este", etapa: "Siembra", estado: "Alerta plaga", fechaSiembra: "2026-10-20", area: 1.2, rendimiento: 1.8, notas: "Se reportó plaga en el lote.", latitud: "4.86011", longitud: "-74.05655", habilitado: true },
+    { id: 4, nombre: "Tomate - Lote 4", tipo: "hortaliza", terreno: "Terreno huerta", ubicacion: "Finca el Manantial Oeste", etapa: "Crecimiento", estado: "Óptimo", fechaSiembra: "2026-08-15", area: 0.8, rendimiento: 40, notas: "Crecimiento normal.", latitud: "4.85700", longitud: "-74.05900", habilitado: true }
   ];
 }
 
@@ -311,15 +311,13 @@ function activarCrearCultivo() {
       nombre: nombre,
       tipo: document.getElementById("tipo").value,
       terreno: nombreTerreno,
-      ubicacion: datosTerreno.ubicacion || "Finca el Manantial",
+      ubicacion: datosTerreno.ubicacion || nombrePropiedadActual(),
       etapa: "Siembra",
       estado: "Óptimo",
       fechaSiembra: fecha,
       area: area,
       rendimiento: 0,
       notas: document.getElementById("notas").value.trim(),
-      fuente: { rio: "Río", pozo: "Pozo", acueducto: "Acueducto" }[datosTerreno.fuente] || "Río",
-      caudal: datosTerreno.caudal || 0,
       temporada: document.getElementById("temporada").value,
       fechaCosecha: document.getElementById("fechaCosecha").value,
       latitud: coordenadasDe(datosTerreno.ubicacion).latitud,
@@ -329,7 +327,7 @@ function activarCrearCultivo() {
 
     guardarLista(CLAVE_CULTIVOS, lista);
     registrarEvento("Cultivo registrado", "Se agregó " + nombre + " en " + nombreTerreno, "cultivos", "bi-plus-circle", "success");
-    window.location.href = "cultivos.html?mensaje=guardado";
+    window.location.replace("cultivos.html?mensaje=guardado");
   });
 }
 
@@ -426,8 +424,6 @@ function mostrarCultivo() {
   ponerTexto("verArea", c.area + " ha");
   ponerTexto("verFecha", fechaBonita(c.fechaSiembra));
   ponerTexto("verNotas", c.notas || "Sin descripción.");
-  ponerTexto("verFuente", c.fuente);
-  ponerTexto("verCaudal", c.caudal + " L/min");
   // 5.75566 -> "5.75566° N" y -72.90892 -> "72.90892° O" (el signo dice el hemisferio)
   let lat = parseFloat(c.latitud);
   let lon = parseFloat(c.longitud);
@@ -496,7 +492,7 @@ function mostrarGuiaDelCultivo(c) {
     guardado[campo] = fechaDeHoy(0);
     guardarLista(CLAVE_CULTIVOS, lista);
     registrarEvento(titulo, c.nombre, "cultivos", campo === "ultimoRiego" ? "bi-droplet" : "bi-bucket", "success");
-    window.location.href = "ver-cultivo.html?id=" + c.id + "&mensaje=guardado";
+    window.location.replace("ver-cultivo.html?id=" + c.id + "&mensaje=guardado");
   }
 
   document.getElementById("botonRegue").addEventListener("click", function () { registrar("ultimoRiego", "Riego registrado"); });
@@ -556,14 +552,9 @@ function activarEditarCultivo() {
   document.getElementById("editNotas").value = c.notas;
   document.getElementById("editTemporada").value = temporadaDe(c);
   document.getElementById("editFechaCosecha").value = fechaCosechaDe(c);
-  document.getElementById("editCaudal").value = c.caudal;
   formulario.elements["latitud"].value = c.latitud;
   formulario.elements["longitud"].value = c.longitud;
 
-  let fuentes = formulario.elements["fuenteHidricaCultivo"];
-  for (let i = 0; i < fuentes.length; i++) {
-    fuentes[i].checked = fuentes[i].nextElementSibling.textContent.trim() === c.fuente;
-  }
 
   formulario.addEventListener("submit", function (evento) {
     evento.preventDefault();
@@ -596,7 +587,6 @@ function activarEditarCultivo() {
       alert(error);
       return;
     }
-    let fuente = formulario.querySelector('input[name="fuenteHidricaCultivo"]:checked');
 
     c.nombre = nombre;
     c.tipo = document.getElementById("editTipoCultivo").value;
@@ -614,16 +604,12 @@ function activarEditarCultivo() {
       alert("La fecha de cosecha debe ser después de la fecha de siembra");
       return;
     }
-    c.caudal = Number(document.getElementById("editCaudal").value);
     c.latitud = formulario.elements["latitud"].value.trim();
     c.longitud = formulario.elements["longitud"].value.trim();
-    if (fuente !== null) {
-      c.fuente = fuente.nextElementSibling.textContent.trim();
-    }
 
     guardarLista(CLAVE_CULTIVOS, lista);
     registrarEvento("Cultivo actualizado", "Se editó " + c.nombre, "cultivos", "bi-pencil-square", "success");
-    window.location.href = "cultivos.html?mensaje=guardado";
+    window.location.replace("cultivos.html?mensaje=guardado");
   });
 }
 
@@ -681,7 +667,7 @@ function activarInhabilitarCultivo() {
     }
 
     guardarLista(CLAVE_CULTIVOS, todos);
-    window.location.href = "cultivos.html?mensaje=inhabilitado";
+    window.location.replace("cultivos.html?mensaje=inhabilitado");
   });
 }
 

@@ -7,15 +7,15 @@ const texto_confirmar = document.getElementById("texto_confirmar");
 const boton_confirmar = document.getElementById("boton_confirmar");
 const modal_confirmar = new bootstrap.Modal(document.getElementById("modal_confirmar"));
 
-// lista completa guardada y la plaga k el usuario va eligiendo
+// lista completa guardada y la plaga que el usuario va eligiendo
 const lista = obtener_plagas();
 let id_seleccionado = null;
 
-// dibuja las opciones, filtradas por lo k se escribio en el buscador
+// dibuja las opciones, filtradas por lo que se escribió en el buscador
 function mostrar_opciones() {
     const habilitadas = lista.filter(function (plaga) { return plaga.habilitada; });
 
-    // si no queda ninguna plaga se avisa y se bloquea el boton
+    // si no queda ninguna plaga se avisa y se bloquea el botón
     if (habilitadas.length === 0) {
         lista_opciones.innerHTML = '<p class="texto_gris text-center my-3">No hay plagas para inhabilitar.</p>';
         boton_inhabilitar.disabled = true;
@@ -57,7 +57,7 @@ buscador.addEventListener("input", mostrar_opciones);
 
 // cuando se toca "Inhabilitar Plaga" se pide confirmacion
 formulario.addEventListener("submit", function (evento) {
-    // se evita k la pagina se recargue sola
+    // se evita que la página se recargue sola
     evento.preventDefault();
 
     if (id_seleccionado === null) {
@@ -80,7 +80,7 @@ boton_confirmar.addEventListener("click", function () {
     guardar_plagas(lista);
 
     // se vuelve a la lista con el mensaje de confirmacion
-    window.location.href = "plagas.html?mensaje=inhabilitada";
+    window.location.replace("plagas.html?mensaje=inhabilitada");
 });
 
 mostrar_opciones();

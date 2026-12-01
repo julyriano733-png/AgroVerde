@@ -3,7 +3,7 @@ const formulario = document.getElementById("formulario_plaga");
 const campo_fecha = document.getElementById("fecha");
 const aviso_error = document.getElementById("aviso_error");
 
-// el id de la plaga llega en la direccion: modificar-plaga.html?id=2
+// el id de la plaga llega en la dirección: modificar-plaga.HTML?id=2
 const parametros = new URLSearchParams(window.location.search);
 const id_plaga = Number(parametros.get("id"));
 
@@ -40,7 +40,7 @@ function iniciar_pantalla() {
 
     // cuando se toca "Actualizar Información"
     formulario.addEventListener("submit", function (evento) {
-        // se evita k la pagina se recargue sola
+        // se evita que la página se recargue sola
         evento.preventDefault();
 
         const nombre = document.getElementById("nombre").value.trim();
@@ -64,7 +64,7 @@ function iniciar_pantalla() {
         registrarEvento("Plaga modificada", plaga.nombre + " en " + plaga.ubicacion + " (" + plaga.estado + ")", "cultivos", "bi-pencil-square", "info");
 
         // se vuelve a la lista con el mensaje de confirmacion
-        window.location.href = "plagas.html?mensaje=modificada";
+        window.location.replace("plagas.html?mensaje=modificada");
     });
 }
 

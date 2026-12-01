@@ -37,15 +37,6 @@
             <label for="areaTerrenoEdit" class="agro-label">Área del terreno</label>
             <input type="text" id="areaTerrenoEdit" name="areaTerreno" class="agro-input" value="2.4 ha">
 
-            <label for="zonaTerrenoEdit" class="agro-label">Zona dentro de la finca</label>
-            <select id="zonaTerrenoEdit" name="zonaTerreno" class="agro-select" style="background-color: #163b29;">
-                <option value="Norte">Norte</option>
-                <option value="Sur">Sur</option>
-                <option value="Este">Este</option>
-                <option value="Oeste">Oeste</option>
-                <option value="Centro">Centro</option>
-                <option value="Casa">Junto a la casa</option>
-            </select>
 
             <label for="usoAnteriorEdit" class="agro-label">Uso anterior del terreno</label>
             <textarea id="usoAnteriorEdit" name="usoAnterior" rows="3" class="agro-textarea" placeholder="Ej. Tuvo papa hasta junio de 2026; 3 meses en descanso; se encaló en agosto"></textarea>
@@ -62,28 +53,6 @@
                 <option value="calcareo">Calcáreo</option>
             </select>
 
-            <hr class="border-secondary my-3">
-            <p class="fw-semibold small mb-2">Fuente de agua</p>
-
-            <label class="agro-label">Tipo de fuente hídrica</label>
-            <div class="radio-pills-group">
-                <div>
-                    <input type="radio" id="editFuenteRio" name="fuenteHidrica" value="rio" checked>
-                    <label for="editFuenteRio" class="w-100">Río</label>
-                </div>
-                <div>
-                    <input type="radio" id="editFuentePozo" name="fuenteHidrica" value="pozo">
-                    <label for="editFuentePozo" class="w-100">Pozo</label>
-                </div>
-                <div>
-                    <input type="radio" id="editFuenteAcueducto" name="fuenteHidrica" value="acueducto">
-                    <label for="editFuenteAcueducto" class="w-100">Acueducto</label>
-                </div>
-            </div>
-
-            <label for="caudalEstimadoEdit" class="agro-label">Caudal estimado (L/min)</label>
-            <input type="number" id="caudalEstimadoEdit" name="caudalEstimado" class="agro-input mb-2" value="120">
-            <button type="button" class="btn-agro-primary py-2 mb-3 boton-asociar">Asociar fuente</button>
 
             <label class="agro-label">Capturar coordenadas</label>
             <button type="button" class="btn-agro-outline mb-4 boton-ubicacion">
@@ -97,6 +66,7 @@
             </div>
         </form>
     </main>
+    <script src="../../assets/js/api.js"></script>
     <script src="../../assets/js/comun.js"></script>
     <script src="../../assets/js/permisos.js"></script>
     <script src="../../assets/js/terreno/terreno.js"></script>

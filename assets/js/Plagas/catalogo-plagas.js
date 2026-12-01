@@ -1,15 +1,15 @@
 // las plagas del catálogo ahora están en datos-plagas.js (las usan también Nueva y Modificar plaga)
 
-// elementos de la pagina
+// elementos de la página
 const lista_catalogo = document.getElementById("lista_catalogo");
 const buscador = document.getElementById("buscador");
 const botones_filtro = document.querySelectorAll(".filtro_tipo");
 const modal_detalle = document.getElementById("modal_detalle");
 
-// filtro k esta activo ahora
+// filtro que está activo ahora
 let tipo_activo = "Todas";
 
-// quita las tildes y pasa a minusculas para k "cafe" encuentre "café"
+// quita las tildes y pasa a minúsculas para que "cafe" encuentre "café"
 function limpiar_texto(texto) {
     return texto.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
 }
@@ -21,7 +21,7 @@ function clase_riesgo(riesgo) {
     return "insignia_optimo";
 }
 
-// dibuja las tarjetas segun la busqueda y el filtro
+// dibuja las tarjetas según la búsqueda y el filtro
 function mostrar_catalogo() {
     const texto = limpiar_texto(buscador.value.trim());
 
@@ -72,7 +72,7 @@ botones_filtro.forEach(function (boton) {
 // mientras se escribe en el buscador se filtra la lista
 buscador.addEventListener("input", mostrar_catalogo);
 
-// cuando se abre la ficha se llena con los datos de la plaga k se toco
+// cuando se abre la ficha se llena con los datos de la plaga que se tocó
 modal_detalle.addEventListener("show.bs.modal", function (evento) {
     const plaga = catalogo[Number(evento.relatedTarget.dataset.indice)];
 
@@ -85,7 +85,7 @@ modal_detalle.addEventListener("show.bs.modal", function (evento) {
     riesgo.textContent = "Riesgo " + plaga.riesgo.toLowerCase();
     riesgo.className = "insignia " + clase_riesgo(plaga.riesgo);
 
-    // el boton lleva a "Nueva plaga" con el nombre y el cultivo ya escritos
+    // el botón lleva a "Nueva plaga" con el nombre y el cultivo ya escritos
     document.getElementById("enlace_registrar").href =
         "nueva-plaga.html?nombre=" + encodeURIComponent(plaga.nombre) + "&cultivo=" + encodeURIComponent(plaga.cultivo);
 });

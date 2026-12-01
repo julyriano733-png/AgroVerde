@@ -13,18 +13,32 @@
     <header class="encabezado">
       <img src="../../assets/img/agro-verde-con-texto.png" alt="Agro Verde">
       <h1>Recuperar contraseña</h1>
-      <p>Te enviaremos un enlace a tu correo para restablecer tu contraseña</p>
+      <p id="texto-paso">Te enviaremos un código a tu correo para crear una nueva contraseña</p>
     </header>
 
       <label class="campo-acceso">Correo electrónico
         <input type="email" id="correo" placeholder="tu@correo.com" autocomplete="email" required>
       </label>
 
-    <button type="button" id="boton-enviar" class="boton-acceso">Enviar enlace</button>
+    <button type="button" id="boton-enviar" class="boton-acceso">Enviar código</button>
+
+    <div id="paso-codigo" style="display: none;">
+      <label class="campo-acceso">Código de 6 números
+        <input type="text" id="codigo" inputmode="numeric" maxlength="6" placeholder="123456" autocomplete="one-time-code">
+      </label>
+      <label class="campo-acceso">Nueva contraseña
+        <input type="password" id="nueva" placeholder="Mínimo 6 caracteres" autocomplete="new-password">
+      </label>
+      <label class="campo-acceso">Repite la nueva contraseña
+        <input type="password" id="repetir" placeholder="Escríbela otra vez" autocomplete="new-password">
+      </label>
+      <button type="button" id="boton-cambiar" class="boton-acceso">Cambiar contraseña</button>
+    </div>
 
     <p class="texto-pie">¿Ya la recordaste? <a href="iniciar-sesion.html">Volver a iniciar sesión</a></p>
   </main>
 
+  <script src="../../assets/js/api.js"></script>
   <script src="../../assets/js/comun.js"></script>
   <script src="../../assets/js/inicio-sesion/recuperar-contrasena.js"></script>
   <script src="../../assets/js/conexion.js"></script>

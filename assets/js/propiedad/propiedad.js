@@ -19,10 +19,6 @@ function esMiembro(propiedad) {
   return usuario !== null && Array.isArray(propiedad.miembros) && propiedad.miembros.includes(usuario.correo);
 }
 
-// "sur" -> "badge-sur", "Casa" -> "badge-casa"
-function claseZona(zona) {
-  return "badge-" + zona.toLowerCase();
-}
 
 // Los botones de volver de estas pantallas son <button>: regresan a la página anterior
 function activarBotonesComunes() {
@@ -90,7 +86,7 @@ function mostrarPropiedades() {
           <h2 class="nombre-propiedad m-0 fs-5">${textoSeguro(p.nombre)}</h2>
           <span class="tipo-propiedad">${textoSeguro(p.tipo)}${p.id === idPropiedadActual() ? ' • <strong class="text-success">Propiedad actual</strong>' : ""}</span>
         </a>
-        <span class="badge-ubicacion ${claseZona(p.zona)} px-4 py-1">${textoSeguro(p.zona)}</span>
+        <span class="badge-ubicacion badge-casa px-4 py-1">${textoSeguro((p.ubicacion || "").split(",")[0])}</span>
         <a href="editar-propiedad.html?id=${p.id}" class="text-success fs-5" aria-label="Editar ${textoSeguro(p.nombre)}" title="Editar propiedad">
           <i class="bi bi-pencil-square"></i>
         </a>
@@ -125,8 +121,10 @@ function activarCoordenadas() {
     ayuda.style.color = "#22c55e";
   }
 
+  let campoUbicacion = document.getElementById("ubicacionPropiedad");
+
   document.getElementById("botonBuscarCoordenadas").addEventListener("click", async function () {
-    let ubicacion = document.getElementById("ubicacionPropiedad").value.trim();
+    let ubicacion = campoUbicacion.value.trim();
 
     if (ubicacion === "") {
       alert("Primero escribe la ubicación (municipio o vereda), por ejemplo: Sogamoso, Boyacá");
@@ -142,7 +140,41 @@ function activarCoordenadas() {
       return;
     }
 
+    campoUbicacion.value = resultado.nombre;
     poner(resultado.latitud, resultado.longitud, "Encontrado: " + resultado.nombre);
+  });
+
+  // Mientras se escribe, se sugieren municipios de Colombia ("Sogamoso, Boyacá").
+  // Al elegir uno se ponen solas sus coordenadas.
+  let sugerencias = document.createElement("datalist");
+  sugerencias.id = "sugerenciasUbicacion";
+  campoUbicacion.after(sugerencias);
+  campoUbicacion.setAttribute("list", sugerencias.id);
+
+  let lugares = {};
+  let espera = null;
+  campoUbicacion.addEventListener("input", function () {
+    let texto = campoUbicacion.value.trim();
+    clearTimeout(espera);
+
+    if (lugares[texto]) {
+      poner(lugares[texto].latitud, lugares[texto].longitud, "Encontrado: " + texto);
+      return;
+    }
+    if (texto.length < 3) {
+      return;
+    }
+
+    espera = setTimeout(async function () {
+      let resultados = await buscarLugares(texto);
+      sugerencias.innerHTML = "";
+      for (let i = 0; i < resultados.length; i++) {
+        lugares[resultados[i].nombre] = resultados[i];
+        let opcion = document.createElement("option");
+        opcion.value = resultados[i].nombre;
+        sugerencias.appendChild(opcion);
+      }
+    }, 350);
   });
 
   document.getElementById("botonMiUbicacion").addEventListener("click", function () {
@@ -152,8 +184,15 @@ function activarCoordenadas() {
     }
 
     ayuda.textContent = "Obteniendo tu ubicación...";
-    navigator.geolocation.getCurrentPosition(function (posicion) {
+    navigator.geolocation.getCurrentPosition(async function (posicion) {
       poner(posicion.coords.latitude, posicion.coords.longitude, "Ubicación tomada del dispositivo");
+
+      // se escribe el municipio y departamento donde está la persona
+      let lugar = await nombreDelLugar(posicion.coords.latitude, posicion.coords.longitude);
+      if (lugar !== null) {
+        campoUbicacion.value = lugar;
+        ayuda.textContent = "Ubicación tomada del dispositivo: " + lugar;
+      }
     }, function () {
       ayuda.textContent = "No se pudo obtener la ubicación. Revisa los permisos del navegador.";
       ayuda.style.color = "#f87171";
@@ -161,22 +200,51 @@ function activarCoordenadas() {
   });
 }
 
-// Busca las coordenadas de un lugar escrito ("Sogamoso, Boyacá"). Devuelve null si no lo encuentra.
-async function buscarCoordenadas(texto) {
+// Busca municipios de Colombia por nombre. Devuelve [{ nombre: "Sogamoso, Boyacá", latitud, longitud }]
+async function buscarLugares(texto) {
   // la búsqueda funciona mejor solo con el primer nombre (el municipio)
   let nombre = texto.split(",")[0].trim();
 
   try {
-    let respuesta = await fetch("https://geocoding-api.open-meteo.com/v1/search?count=5&language=es&name=" + encodeURIComponent(nombre));
+    let respuesta = await fetch("https://geocoding-api.open-meteo.com/v1/search?count=10&language=es&countryCode=CO&name=" + encodeURIComponent(nombre));
     let datos = await respuesta.json();
+    let vistos = [];
 
-    if (!datos.results || datos.results.length === 0) {
-      return null;
-    }
+    // solo pueblos y ciudades (no aeropuertos, ríos...), sin "Departamento de"
+    return (datos.results || []).filter(function (r) { return /^(PPL|ADM)/.test(r.feature_code || "PPL"); }).map(function (r) {
+      return { latitud: r.latitude, longitud: r.longitude, nombre: r.name + (r.admin1 ? ", " + r.admin1.replace(/^Departamento de(l)? /, "") : "") };
+    }).filter(function (lugar) {
+      if (vistos.includes(lugar.nombre)) {
+        return false;
+      }
+      vistos.push(lugar.nombre);
+      return true;
+    });
+  } catch (error) {
+    return [];
+  }
+}
 
-    // si hay varios con el mismo nombre, se prefiere el de Colombia
-    let lugar = datos.results.find(function (r) { return r.country_code === "CO"; }) || datos.results[0];
-    return { latitud: lugar.latitude, longitud: lugar.longitude, nombre: lugar.name + (lugar.admin1 ? ", " + lugar.admin1 : "") + ", " + lugar.country };
+// Coordenadas del lugar escrito ("Sogamoso, Boyacá"). Devuelve null si no lo encuentra.
+async function buscarCoordenadas(texto) {
+  let lugares = await buscarLugares(texto);
+  let departamento = limpiarTilde(texto.split(",")[1] || "");
+  let lugar = lugares.find(function (l) { return departamento !== "" && limpiarTilde(l.nombre).includes(departamento); }) || lugares[0];
+  return lugar || null;
+}
+
+function limpiarTilde(texto) {
+  return texto.normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase().trim();
+}
+
+// Municipio y departamento de unas coordenadas ("Sogamoso, Boyacá"). Devuelve null si no se puede saber.
+async function nombreDelLugar(latitud, longitud) {
+  try {
+    let respuesta = await fetch("https://nominatim.openstreetmap.org/reverse?format=jsonv2&zoom=10&accept-language=es&lat=" + latitud + "&lon=" + longitud);
+    let datos = await respuesta.json();
+    let direccion = datos.address || {};
+    let municipio = direccion.city || direccion.town || direccion.village || direccion.municipality || direccion.county;
+    return municipio ? municipio + (direccion.state ? ", " + direccion.state.replace(/^Departamento de(l)? /, "") : "") : null;
   } catch (error) {
     return null;
   }
@@ -257,7 +325,6 @@ function activarCrearPropiedad() {
       id: nuevoId(lista),
       nombre: nombre,
       tipo: document.getElementById("tipoPropiedad").value,
-      zona: document.getElementById("zonaPropiedad").value,
       ubicacion: ubicacion,
       latitud: coordenadas.latitud,
       longitud: coordenadas.longitud,
@@ -273,7 +340,7 @@ function activarCrearPropiedad() {
 
     // la propiedad nueva pasa a ser en la que se trabaja
     cambiarPropiedad(lista[lista.length - 1].id);
-    window.location.href = esPrimeraPropiedad() ? "../inicio/inicio.html?mensaje=guardado" : "../perfil/perfil.html?mensaje=guardado";
+    window.location.replace(esPrimeraPropiedad() ? "../inicio/inicio.html?mensaje=guardado" : "../perfil/perfil.html?mensaje=guardado");
   });
 }
 
@@ -302,7 +369,6 @@ function activarEditarPropiedad() {
   // se llena el formulario con lo guardado
   document.getElementById("nombrePropiedad").value = propiedad.nombre;
   document.getElementById("tipoPropiedad").value = propiedad.tipo;
-  document.getElementById("zonaPropiedad").value = propiedad.zona;
   document.getElementById("areaPropiedad").value = propiedad.area || "";
   document.getElementById("ubicacionPropiedad").value = propiedad.ubicacion;
   document.getElementById("notasPropiedad").value = propiedad.notas || "";
@@ -344,14 +410,13 @@ function activarEditarPropiedad() {
     guardada.longitud = coordenadas.longitud;
     guardada.nombre = nombre;
     guardada.tipo = document.getElementById("tipoPropiedad").value;
-    guardada.zona = document.getElementById("zonaPropiedad").value;
     guardada.area = area;
     guardada.ubicacion = ubicacion;
     guardada.notas = document.getElementById("notasPropiedad").value.trim();
 
     guardarLista(CLAVE_PROPIEDADES, todas);
     registrarEvento("Propiedad editada", nombre + " en " + ubicacion, "inventario", "bi-pencil-square", "info");
-    window.location.href = "ver-propiedad.html?mensaje=guardado";
+    window.location.replace("ver-propiedad.html?mensaje=guardado");
   });
 }
 
@@ -377,7 +442,7 @@ function activarInhabilitarPropiedad() {
             <span class="tipo-propiedad">${textoSeguro(p.tipo)}</span>
           </div>
         </div>
-        <span class="badge-ubicacion ${claseZona(p.zona)} px-4 py-1">${textoSeguro(p.zona)}</span>
+        <span class="badge-ubicacion badge-casa px-4 py-1">${textoSeguro((p.ubicacion || "").split(",")[0])}</span>
       </label>`;
   }
 
@@ -408,7 +473,7 @@ function activarInhabilitarPropiedad() {
     marcarInhabilitado(propiedad);
     guardarLista(CLAVE_PROPIEDADES, todas);
     registrarEvento("Propiedad inhabilitada", propiedad.nombre, "inventario", "bi-slash-circle", "danger");
-    window.location.href = "ver-propiedad.html?mensaje=inhabilitado";
+    window.location.replace("ver-propiedad.html?mensaje=inhabilitado");
   });
 }
 

@@ -62,7 +62,7 @@ async function quitarUsuario(usuario) {
   localStorage.setItem("propiedades", JSON.stringify(propiedades));
 
   registrarEvento("Usuario quitado", usuario.nombre + " fue quitado del sistema", "sistema", "bi-person-dash", "danger");
-  window.location.href = "perfil.html?mensaje=inhabilitado";
+  window.location.replace("perfil.html?mensaje=inhabilitado");
 }
 
 function mostrarPerfil() {

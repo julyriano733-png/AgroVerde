@@ -4,12 +4,12 @@
 
 // Lee un objeto guardado (o el de ejemplo si todavía no hay nada)
 function obtenerPreferencia(clave, ejemplo) {
-  let guardado = localStorage.getItem(clave);
+  let guardado = localStorage.getItem(clavePreferencia(clave));
   return guardado === null ? ejemplo : JSON.parse(guardado);
 }
 
 function guardarPreferencia(clave, valor) {
-  localStorage.setItem(clave, JSON.stringify(valor));
+  localStorage.setItem(clavePreferencia(clave), JSON.stringify(valor));
 }
 
 // Marca el radio que tenga ese valor
@@ -47,7 +47,7 @@ function activarIdioma() {
     });
 
     registrarEvento("Idioma y región actualizados", "Se cambiaron las preferencias", "sistema", "bi-gear", "info");
-    window.location.href = "configuracion.html?mensaje=guardado";
+    window.location.replace("configuracion.html?mensaje=guardado");
   });
 }
 
@@ -99,7 +99,7 @@ function activarUnidades() {
     localStorage.setItem("unidades", formulario.querySelector('input[name="sistema"]:checked').value);
     guardarPreferencia("unidadesDetalle", nuevo);
     registrarEvento("Unidades de medida actualizadas", "Se cambiaron las preferencias", "sistema", "bi-gear", "info");
-    window.location.href = "configuracion.html?mensaje=guardado";
+    window.location.replace("configuracion.html?mensaje=guardado");
   });
 }
 
@@ -144,7 +144,7 @@ function activarAlertas() {
 
     guardarPreferencia("configAlertas", nuevo);
     registrarEvento("Configuración de alertas actualizada", "Se cambiaron las preferencias", "sistema", "bi-gear", "info");
-    window.location.href = "configuracion.html?mensaje=guardado";
+    window.location.replace("configuracion.html?mensaje=guardado");
   });
 }
 

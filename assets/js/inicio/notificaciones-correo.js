@@ -82,7 +82,7 @@ function iniciarAlertas() {
     registrarEvento("Alertas actualizadas", "Se guardaron las alertas por correo y SMS", "sistema", "bi-bell", "info");
 
     // volvemos a la configuración de alertas con el mensaje de "Guardado correctamente"
-    window.location.href = "alertas-configuracion.html?mensaje=guardado";
+    window.location.replace("alertas-configuracion.html?mensaje=guardado");
   });
 }
 

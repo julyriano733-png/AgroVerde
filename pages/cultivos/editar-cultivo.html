@@ -115,30 +115,6 @@
 
                 <hr class="border-secondary my-3">
 
-                <!-- Fuente hídrica -->
-                <label class="agro-label">Tipo de fuente hídrica</label>
-                <div class="radio-pills-group">
-                    <div>
-                        <input type="radio" id="cultivoRio" name="fuenteHidricaCultivo" value="rio" checked>
-                        <label for="cultivoRio" class="w-100">Río</label>
-                    </div>
-                    <div>
-                        <input type="radio" id="cultivoPozo" name="fuenteHidricaCultivo" value="pozo">
-                        <label for="cultivoPozo" class="w-100">Pozo</label>
-                    </div>
-                    <div>
-                        <input type="radio" id="cultivoAcueducto" name="fuenteHidricaCultivo" value="acueducto">
-                        <label for="cultivoAcueducto" class="w-100">Acueducto</label>
-                    </div>
-                </div>
-
-                <div class="mb-3">
-                    <label for="editCaudal" class="agro-label">Caudal estimado (L/min)</label>
-                    <input type="number" id="editCaudal" name="caudal" class="agro-input mb-2" value="120">
-                    <button type="button" class="btn-agro-outline">
-                        <i class="bi bi-droplet me-1"></i> Asociar fuente hídrica
-                    </button>
-                </div>
 
                 <!-- Coordenadas -->
                 <div class="mb-4">
@@ -178,6 +154,7 @@
     </nav>
 
     <script src="../../assets/vendor/bootstrap/bootstrap.bundle.min.js"></script>
+    <script src="../../assets/js/api.js"></script>
     <script src="../../assets/js/comun.js"></script>
     <script src="../../assets/js/permisos.js"></script>
     <script src="../../assets/js/terreno/terreno.js"></script>

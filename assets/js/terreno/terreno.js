@@ -6,11 +6,11 @@ const CLAVE_HISTORIAL_TERRENOS = "historialTerrenos";
 
 function terrenosDeEjemplo() {
   return [
-    { id: 1, nombre: "Terreno 1", etapa: "Floración", zona: "Sur", ubicacion: "Finca el Manantial", area: 2.4, suelo: "limoso", fuente: "rio", caudal: 120, habilitado: true },
-    { id: 2, nombre: "Terreno de Café", etapa: "Maduración", zona: "Casa", ubicacion: "Finca el Manantial", area: 1.8, suelo: "arcilloso", fuente: "pozo", caudal: 80, habilitado: true },
-    { id: 3, nombre: "Terreno loma", etapa: "Siembra", zona: "Norte", ubicacion: "Finca el Manantial", area: 1.2, suelo: "mixto", fuente: "acueducto", caudal: 60, habilitado: true },
-    { id: 4, nombre: "Vacío", etapa: "----", zona: "Norte", ubicacion: "Finca el Manantial", area: 0.5, suelo: "arenoso", fuente: "rio", caudal: 0, habilitado: true },
-    { id: 5, nombre: "Terreno huerta", etapa: "Crecimiento", zona: "Casa", ubicacion: "Finca el Manantial", area: 1, suelo: "arcilloso", fuente: "acueducto", caudal: 40, habilitado: true }
+    { id: 1, nombre: "Terreno 1", etapa: "Floración", ubicacion: "Finca el Manantial", area: 2.4, suelo: "limoso", habilitado: true },
+    { id: 2, nombre: "Terreno de Café", etapa: "Maduración", ubicacion: "Finca el Manantial", area: 1.8, suelo: "arcilloso", habilitado: true },
+    { id: 3, nombre: "Terreno loma", etapa: "Siembra", ubicacion: "Finca el Manantial", area: 1.2, suelo: "mixto", habilitado: true },
+    { id: 4, nombre: "Vacío", etapa: "----", ubicacion: "Finca el Manantial", area: 0.5, suelo: "arenoso", habilitado: true },
+    { id: 5, nombre: "Terreno huerta", etapa: "Crecimiento", ubicacion: "Finca el Manantial", area: 1, suelo: "arcilloso", habilitado: true }
   ];
 }
 
@@ -75,7 +75,7 @@ function mostrarTerrenos() {
           <span class="texto_gris small">Etapa: ${textoSeguro(etapa)}</span>
         </div>
         <div class="d-flex align-items-center gap-3">
-          <span class="badge-zona badge-zona--${t.zona.toLowerCase()}">${textoSeguro(t.zona)}</span>
+          <span class="badge-zona badge-zona--centro">${textoSeguro(String(t.area))} ha</span>
           <a href="editar-terreno.html?id=${t.id}" class="text-success fs-5" aria-label="Editar ${textoSeguro(t.nombre)}">
             <i class="bi bi-pencil-square"></i>
           </a>
@@ -117,18 +117,6 @@ function activarUbicacion(idCampo) {
   }
 }
 
-// Botón "Asociar fuente": solo confirma qué fuente quedó elegida
-function activarAsociarFuente(formulario, idCaudal) {
-  let boton = formulario.querySelector(".boton-asociar");
-
-  boton.addEventListener("click", function () {
-    let fuente = formulario.querySelector('input[name="fuenteHidrica"]:checked');
-    let nombre = formulario.querySelector('label[for="' + fuente.id + '"]').textContent;
-    let caudal = document.getElementById(idCaudal).value;
-
-    boton.textContent = "Fuente asociada: " + nombre + " (" + caudal + " L/min)";
-  });
-}
 
 // Lee los datos del formulario. Devuelve null si algo está mal.
 function leerTerreno(formulario, ids) {
@@ -156,10 +144,7 @@ function leerTerreno(formulario, ids) {
     ubicacion: document.getElementById(ids.ubicacion).value.trim(),
     area: area,
     suelo: suelo,
-    usoAnterior: document.getElementById(ids.usoAnterior).value.trim(),
-    zona: document.getElementById(ids.zona).value,
-    fuente: formulario.querySelector('input[name="fuenteHidrica"]:checked').value,
-    caudal: Number(document.getElementById(ids.caudal).value)
+    usoAnterior: document.getElementById(ids.usoAnterior).value.trim()
   };
 }
 
@@ -170,9 +155,8 @@ function activarNuevoTerreno() {
     return;
   }
 
-  let ids = { nombre: "nombreTerreno", ubicacion: "ubicacionTerreno", area: "areaTerreno", suelo: "tipoSuelo", caudal: "caudalEstimado", zona: "zonaTerreno", usoAnterior: "usoAnterior" };
+  let ids = { nombre: "nombreTerreno", ubicacion: "ubicacionTerreno", area: "areaTerreno", suelo: "tipoSuelo", usoAnterior: "usoAnterior" };
   activarUbicacion(ids.ubicacion);
-  activarAsociarFuente(formulario, ids.caudal);
 
   formulario.addEventListener("submit", function (evento) {
     evento.preventDefault();
@@ -191,7 +175,7 @@ function activarNuevoTerreno() {
 
     guardarLista(CLAVE_TERRENOS, lista);
     anotarCambioTerreno(datos.nombre, "Parcela creada", "verde");
-    window.location.href = "terreno.html?mensaje=guardado";
+    window.location.replace("terreno.html?mensaje=guardado");
   });
 }
 
@@ -205,7 +189,7 @@ function activarEditarTerreno() {
   let lista = obtenerTerrenos();
   let habilitados = lista.filter(function (t) { return t.habilitado; });
 
-  if (pedirElegir("¿Qué terreno quieres editar?", habilitados.map(function (t) { return { id: t.id, nombre: t.nombre, detalle: t.area + " ha • Zona " + t.zona }; }), "terreno.html")) {
+  if (pedirElegir("¿Qué terreno quieres editar?", habilitados.map(function (t) { return { id: t.id, nombre: t.nombre, detalle: t.area + " ha" }; }), "terreno.html")) {
     return;
   }
 
@@ -216,15 +200,13 @@ function activarEditarTerreno() {
     window.location.href = "terreno.html";
     return;
   }
-  let ids = { nombre: "nombreTerrenoEdit", ubicacion: "ubicacionTerrenoEdit", area: "areaTerrenoEdit", suelo: "tipoSueloEdit", caudal: "caudalEstimadoEdit", zona: "zonaTerrenoEdit", usoAnterior: "usoAnteriorEdit" };
+  let ids = { nombre: "nombreTerrenoEdit", ubicacion: "ubicacionTerrenoEdit", area: "areaTerrenoEdit", suelo: "tipoSueloEdit", usoAnterior: "usoAnteriorEdit" };
 
   // llenamos el formulario con lo guardado
   document.getElementById(ids.nombre).value = terreno.nombre;
   document.getElementById(ids.ubicacion).value = terreno.ubicacion;
   document.getElementById(ids.area).value = terreno.area;
   document.getElementById(ids.suelo).value = terreno.suelo;
-  document.getElementById(ids.caudal).value = terreno.caudal;
-  document.getElementById(ids.zona).value = terreno.zona;
   document.getElementById(ids.usoAnterior).value = terreno.usoAnterior || "";
 
   // cultivos que ya tuvo este terreno (se anotan solos)
@@ -233,10 +215,8 @@ function activarEditarTerreno() {
     '<p class="agro-label mb-1">Cultivos que tuvo este terreno</p>' + anteriores.map(function (c) {
       return '<div class="tarjeta p-2 px-3 rounded-3 mb-1 small"><strong>' + textoSeguro(c.cultivo) + "</strong> <span class=\"texto_gris\">• " + fechaBonita(c.desde) + " a " + fechaBonita(c.hasta) + "</span></div>";
     }).join("");
-  formulario.querySelector('input[name="fuenteHidrica"][value="' + terreno.fuente + '"]').checked = true;
 
   activarUbicacion(ids.ubicacion);
-  activarAsociarFuente(formulario, ids.caudal);
 
   formulario.addEventListener("submit", function (evento) {
     evento.preventDefault();
@@ -276,7 +256,7 @@ function activarEditarTerreno() {
 
     let detalle = areaAntes !== datos.area ? "Área actualizada: " + datos.area + " ha" : "Datos actualizados";
     anotarCambioTerreno(terreno.nombre, detalle, "azul");
-    window.location.href = "terreno.html?mensaje=guardado";
+    window.location.replace("terreno.html?mensaje=guardado");
   });
 
   document.getElementById("botonInhabilitarTerreno").addEventListener("click", async function (evento) {
@@ -296,7 +276,7 @@ function activarEditarTerreno() {
     marcarInhabilitado(terreno);
     guardarLista(CLAVE_TERRENOS, lista);
     anotarCambioTerreno(terreno.nombre, "Terreno inhabilitado", "rojo");
-    window.location.href = "terreno.html?mensaje=inhabilitado";
+    window.location.replace("terreno.html?mensaje=inhabilitado");
   });
 }
 

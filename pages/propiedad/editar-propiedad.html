@@ -55,15 +55,6 @@
                 </select>
             </div>
 
-            <!-- Campo: Zona -->
-            <div class="grupo-campo">
-                <label for="zonaPropiedad" class="form-label label-personalizado">Zona</label>
-                <select id="zonaPropiedad" class="form-select campo-personalizado">
-                    <option value="Norte">Norte</option>
-                    <option value="sur">Sur</option>
-                    <option value="Casa">Junto a la casa</option>
-                </select>
-            </div>
 
             <!-- Campo: Área -->
             <div class="grupo-campo">
@@ -73,9 +64,9 @@
 
             <!-- Campo: Ubicación -->
             <div class="grupo-campo">
-                <label for="ubicacionPropiedad" class="form-label label-personalizado">Ubicacion</label>
+                <label for="ubicacionPropiedad" class="form-label label-personalizado">Ubicación (municipio, departamento)</label>
                 <input type="text" id="ubicacionPropiedad" class="form-control campo-personalizado"
-                    placeholder="Ej. Fusagasugá, Cundinamarca" required>
+                    placeholder="Escribe el municipio, ej. Sogamoso" autocomplete="off" required>
             </div>
 
             <!-- Campo: Coordenadas (el clima de la propiedad sale de aquí) -->
@@ -114,6 +105,7 @@
         </form>
 
     </main>
+    <script src="../../assets/js/api.js"></script>
     <script src="../../assets/js/comun.js"></script>
     <script src="../../assets/js/permisos.js"></script>
     <script src="../../assets/js/propiedad/propiedad.js"></script>

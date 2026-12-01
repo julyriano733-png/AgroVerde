@@ -7,7 +7,7 @@ const SECCIONES = [
   { clave: "cultivos", vacio: "No hay cultivos inhabilitados.", titulo: "Cultivos", icono: "bi-flower1", permiso: "cultivos", lista: "cultivos",
     detalle: function (c) { return "Etapa: " + c.etapa + " • " + c.terreno; } },
   { clave: "terrenos", vacio: "No hay terrenos inhabilitados.", titulo: "Terrenos", icono: "bi-geo-alt", permiso: "terreno", lista: "terrenos",
-    detalle: function (t) { return t.area + " ha • Zona " + t.zona; } },
+    detalle: function (t) { return t.area + " ha"; } },
   { clave: "insumos", vacio: "No hay insumos inhabilitados.", titulo: "Insumos", icono: "bi-box-seam", permiso: "insumos", lista: "insumos",
     detalle: function (i) { return i.cantidad + " " + i.unidad + " en stock"; } },
   { clave: "proveedores", vacio: "No hay proveedores eliminados.", titulo: "Proveedores", icono: "bi-truck", permiso: "insumos", lista: "proveedores",
@@ -126,7 +126,7 @@ async function restaurar(claveSeccion, id) {
   delete item.inhabilitadoPor;
   localStorage.setItem(claveDeLista(seccion), JSON.stringify(lista));
   registrarEvento(seccion.titulo + ": restaurado", item.nombre + " se volvió a habilitar", "sistema", "bi-arrow-counterclockwise", "success");
-  window.location.href = "inhabilitados.html?mensaje=guardado";
+  window.location.replace("inhabilitados.html?mensaje=guardado");
 }
 
 document.getElementById("seccionesInhabilitados").addEventListener("click", function (evento) {

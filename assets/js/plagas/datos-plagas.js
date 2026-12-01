@@ -1,7 +1,7 @@
-// datos de las plagas k se comparten entre todas las pantallas
+// datos de las plagas que se comparten entre todas las pantallas
 const CLAVE_PLAGAS = "agroverde_plagas";
 
-// plagas de ejemplo para la primera vez k se abre el proyecto
+// plagas de ejemplo para la primera vez que se abre el proyecto
 const plagas_iniciales = [
     {
         id: 1,
@@ -23,22 +23,22 @@ const plagas_iniciales = [
     }
 ];
 
-// plagas del catalogo (datos de ejemplo)
+// plagas del catálogo (datos de ejemplo)
 const catalogo = [
     {
         nombre: "Gusano cogollero",
         tipo: "Insecto",
         cultivo: "Maíz",
         riesgo: "Alto",
-        descripcion: "Larvas k se comen las hojas jóvenes y el cogollo de la planta, dejando hojas agujereadas y excrementos.",
-        control: "Revisar el lote cada semana, usar control biológico y eliminar las malezas k le sirven de refugio."
+        descripcion: "Larvas que se comen las hojas jóvenes y el cogollo de la planta, dejando hojas agujereadas y excrementos.",
+        control: "Revisar el lote cada semana, usar control biológico y eliminar las malezas que le sirven de refugio."
     },
     {
         nombre: "Roya del café",
         tipo: "Hongo",
         cultivo: "Café",
         riesgo: "Alto",
-        descripcion: "Manchas amarillas o anaranjadas en el envés de las hojas, k terminan en caída de hojas.",
+        descripcion: "Manchas amarillas o anaranjadas en el envés de las hojas, que terminan en caída de hojas.",
         control: "Sembrar variedades resistentes, podar, mantener buena sombra y nutrición y aplicar fungicida solo si hace falta."
     },
     {
@@ -46,7 +46,7 @@ const catalogo = [
         tipo: "Insecto",
         cultivo: "Frijol",
         riesgo: "Medio",
-        descripcion: "Insectos pequeños verdes k se juntan en los brotes tiernos y chupan la savia de la planta.",
+        descripcion: "Insectos pequeños verdes que se juntan en los brotes tiernos y chupan la savia de la planta.",
         control: "Revisar los brotes con frecuencia, usar jabón potásico y favorecer a sus enemigos naturales, como las mariquitas."
     },
     {
@@ -74,6 +74,38 @@ const catalogo = [
         control: "Rotar cultivos, mejorar el drenaje, retirar las plantas enfermas y desinfectar las herramientas."
     }
 ];
+
+// ---- plagas que registró el equipo y no estaban en el catálogo ----
+// Se guardan por propiedad en la lista "catalogoPlagas" y se suman al catálogo.
+const CLAVE_CATALOGO_PROPIO = "catalogoPlagas";
+
+leerLista(CLAVE_CATALOGO_PROPIO).forEach(function (propia) {
+    if (!catalogo.some(function (p) { return p.nombre.toLowerCase() === propia.nombre.toLowerCase(); })) {
+        catalogo.push(propia);
+    }
+});
+
+// Al registrar una plaga nueva se agrega al catálogo (si todavía no estaba)
+function agregar_al_catalogo(nombre, ubicacion, estado, notas) {
+    if (catalogo.some(function (p) { return p.nombre.toLowerCase() === nombre.toLowerCase(); })) {
+        return;
+    }
+
+    const riesgos = { Avanzada: "Alto", Iniciada: "Medio", Controlada: "Bajo" };
+    const nueva = {
+        nombre: nombre,
+        tipo: "Registrada",
+        cultivo: ubicacion.split(" - ")[0].trim(),
+        riesgo: riesgos[estado] || "Medio",
+        descripcion: notas || "Plaga registrada por el equipo de la finca.",
+        control: notas || "Todavía no hay una recomendación de control."
+    };
+
+    const propias = leerLista(CLAVE_CATALOGO_PROPIO);
+    propias.push(nueva);
+    guardarLista(CLAVE_CATALOGO_PROPIO, propias);
+    catalogo.push(nueva);
+}
 
 // lee las plagas guardadas (si no hay ninguna, deja las de ejemplo)
 // cada propiedad tiene sus plagas: la principal (id 3) usa la llave normal
@@ -110,7 +142,7 @@ function guardar_plagas(lista) {
     localStorage.setItem(clave_plagas(), JSON.stringify(lista));
 }
 
-// busca el siguiente id k esta libre
+// busca el siguiente id que está libre
 function crear_id(lista) {
     if (lista.length === 0) return 1;
     return Math.max.apply(null, lista.map(function (plaga) { return plaga.id; })) + 1;
@@ -122,7 +154,7 @@ function formatear_fecha(fecha) {
     return partes[2] + "/" + partes[1] + "/" + partes[0];
 }
 
-// evita k lo k escriba el usuario dañe el html de la pagina
+// evita que lo que escriba el usuario dañe el HTML de la página
 function escapar_html(texto) {
     const caja = document.createElement("div");
     caja.textContent = texto;
@@ -237,5 +269,13 @@ function marcar_en_catalogo(select, nombre) {
     const plaga = catalogo.find(function (p) { return p.nombre.toLowerCase() === nombre.trim().toLowerCase(); });
     select.value = plaga ? plaga.nombre : "";
 }
+
+// Las plagas ya registradas que no estén en el catálogo también se agregan
+// (por ejemplo las que se registraron antes de este cambio)
+obtener_plagas().forEach(function (plaga) {
+    if (plaga.nombre) {
+        agregar_al_catalogo(plaga.nombre, plaga.ubicacion || "", plaga.estado, plaga.notas);
+    }
+});
 
 llenar_select_catalogo();
